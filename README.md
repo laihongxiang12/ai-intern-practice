@@ -2,7 +2,7 @@
 
 这是一个用于 AI 应用后端 / RAG / Agent 实习准备的 Python 练习项目。
 
-当前项目实现了一个命令行文档读取工具，支持读取 TXT、PDF、DOCX 文件，并输出文件名、文件类型、文件大小、字符数和内容预览。
+当前项目实现了一个命令行文档读取工具，支持读取 TXT、PDF、DOCX 文件，并输出文件名、字符数和内容预览；使用 `--show-info` 时额外输出文件类型和文件大小。
 
 项目已经将命令行入口和文件读取逻辑拆分：
 
@@ -15,7 +15,7 @@
 * 支持读取 TXT 文件内容。
 * 支持提取 PDF 文件中的文本。
 * 支持提取 DOCX 文件中的段落文本。
-* 支持输出文件名、文件类型、文件大小、字符数和内容预览。
+* 支持输出文件名、字符数和内容预览，并通过 `--show-info` 显示文件类型和文件大小。
 * 支持对不存在的文件给出错误提示。
 * 支持对暂不支持的文件格式给出错误提示。
 * 将文件读取逻辑拆分到 `file_utils.py`，便于后续复用和维护。
@@ -77,39 +77,66 @@ python -m pip install -r requirements.txt
 
 ## 运行方式
 
-### 读取 TXT 文件
+查看帮助信息：
+
+```bash
+python read_file.py --help
+```
+
+读取 TXT 文件：
 
 ```bash
 python read_file.py samples/sample.txt
 ```
 
-### 读取 PDF 文件
+控制内容预览长度：
 
 ```bash
-python read_file.py samples/sample.pdf
+python read_file.py samples/sample.txt --preview-length 20
 ```
 
-### 读取 DOCX 文件
+显示更完整的文件信息：
+
+```bash
+python read_file.py samples/sample.pdf --preview-length 100 --show-info
+```
+
+其他文件格式仍可使用相同方式读取：
 
 ```bash
 python read_file.py samples/sample.docx
 ```
 
-### 测试不支持的文件格式
+测试不支持的文件格式和不存在的文件：
 
 ```bash
 python read_file.py samples/test.jpg
-```
-
-### 测试不存在的文件
-
-```bash
 python read_file.py samples/not-exist.txt
 ```
 
+## 命令行参数
+
+| 参数 | 是否必填 | 说明 |
+| --- | --- | --- |
+| `file_path` | 是 | 要读取的文件路径，例如 `samples/sample.txt` |
+| `--preview-length` | 否 | 内容预览字符数，默认 200，必须是正整数 |
+| `--show-info` | 否 | 显示更完整的文件信息，例如文件类型和文件大小 |
+| `-h, --help` | 否 | 查看帮助信息 |
+
 ## 输出示例
 
-读取 TXT 文件时，输出类似：
+默认读取 TXT 文件时，输出类似：
+
+```text
+===== 文件读取结果 =====
+文件名：sample.txt
+字符数：115
+===== 内容预览 =====
+你好，这是 Day 1 的第一个测试文件。
+...
+```
+
+使用 `--show-info` 时，输出类似：
 
 ```text
 ===== 文件读取结果 =====
@@ -196,11 +223,20 @@ python read_file.py samples/not-exist.txt
 * 将本地项目推送到 GitHub。
 * 改进 README，使项目更容易被他人运行和理解。
 
+### Day 3
+
+* 使用 `argparse` 改造命令行入口。
+* 支持位置参数 `file_path`。
+* 支持 `--preview-length` 控制内容预览长度，默认值为 200。
+* 支持 `--show-info` 显示文件类型和文件大小。
+* 支持 `-h` / `--help` 自动生成命令行帮助。
+* 对 `--preview-length` 增加正整数校验。
+
 ## 后续计划
 
 * 增加更多文件类型支持，例如 Markdown。
 * 为核心函数添加单元测试。
-* 将命令行参数改造成更规范的 `argparse` 形式。
+* 为命令行参数和核心文件读取流程补充自动化测试。
 * 支持批量读取目录下的多个文件。
 * 将文档读取结果保存为结构化 JSON。
 * 后续接入简单 RAG 流程，例如文本切分、向量化和检索。
