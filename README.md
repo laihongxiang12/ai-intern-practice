@@ -41,6 +41,8 @@ AI Intern Practice 是一个面向 **AI 应用后端 / RAG / Agent 实习** 的�
 - Uvicorn
 - SQLite
 - SQLAlchemy
+- python-multipart
+- httpx
 - pypdf
 - python-docx
 - pathlib / argparse / unittest
@@ -73,6 +75,7 @@ ai-intern-practice/
 │   └── uploads/                 # 运行时上传文件目录，文件不提交到 Git
 ├── samples/                     # 示例文件
 ├── tests/
+│   ├── test_api.py              # FastAPI 接口自动化测试
 │   └── test_services.py         # 文本切分和 embedding 单元测试
 ├── read_file.py                 # CLI 命令行入口
 ├── file_utils.py                # 文件读取工具函数
@@ -177,11 +180,11 @@ curl -i http://127.0.0.1:8010/health
 
 ### 上传文档
 
-当前上传接口使用原始请求体上传文件内容，通过 query 参数传入文件名：
+当前上传接口使用标准 multipart 表单上传文件：
 
 ```bash
-curl -i -X POST "http://127.0.0.1:8010/documents/upload?filename=sample.txt" \
-  --data-binary @samples/sample.txt
+curl -i -X POST http://127.0.0.1:8010/documents/upload \
+  -F "file=@samples/sample.txt"
 ```
 
 预期 response body 类似：
@@ -301,7 +304,6 @@ curl http://127.0.0.1:8010/health
 - SQLite 适合本地练习和 demo，不适合高并发生产环境；当前通过 SQLAlchemy 封装，后续可切换到 PostgreSQL 等数据库。
 - PDF 只支持可提取文字的 PDF，扫描版 PDF 暂不支持 OCR。
 - DOCX 当前只读取普通段落，不处理表格、图片和复杂样式。
-- 当前原始 body 上传方式比 multipart 简单；如果后续安装 `python-multipart`，可以升级为标准表单文件上传。
 
 ## 开发记录
 
@@ -344,6 +346,7 @@ curl http://127.0.0.1:8010/health
 - 拆分 `routers/`、`schemas/`、`services/`。
 - 新增 SQLite 数据库存储。
 - 使用 SQLAlchemy ORM 重构数据库访问层。
+- 使用 multipart 标准表单方式上传文档。
 - 新增文档上传、文档列表、文档详情、chunk 查看接口。
 - 支持 TXT、Markdown、PDF、DOCX 文档解析。
 - 上传文档后自动写入数据库并切分 chunk。
@@ -356,13 +359,13 @@ curl http://127.0.0.1:8010/health
 - 返回 `answer + sources`，便于解释回答来源。
 - 新增 `SimpleRAGChain.invoke()`，为后续 LangChain 重构预留结构。
 - 新增 `unittest` 单元测试。
+- 新增 FastAPI API 自动化测试，覆盖健康检查、文档上传、文档列表、chunk 查询、RAG 问答和 422 校验。
 - README 增加 RAG 流程图、接口说明和回归测试方式。
 
 ## 后续计划
 
 - 把 mock answer 替换为真实大模型调用。
 - 把本地哈希 embedding 替换为真实 embedding 模型。
-- 将原始 body 上传升级为 multipart 文件上传。
 - 增加删除文档、重新索引、按文档过滤检索等接口。
 - 增加更多 API 测试和错误处理。
 - 接入 LangChain / LlamaIndex 进行 RAG 重构。

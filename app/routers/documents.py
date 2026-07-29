@@ -1,7 +1,8 @@
+import shutil
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -32,17 +33,16 @@ def _safe_upload_path(filename: str) -> Path:
 
 
 @router.post("/upload", response_model=UploadDocumentResponse)
-async def upload_document(
-    request: Request,
-    filename: str = Query(..., description="原始文件名，例如 sample.txt"),
+def upload_document(
+    file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
+    filename = file.filename or "uploaded-file"
     upload_path = _safe_upload_path(filename)
 
     try:
         with upload_path.open("wb") as buffer:
-            async for chunk in request.stream():
-                buffer.write(chunk)
+            shutil.copyfileobj(file.file, buffer)
 
         text = parse_document_text(upload_path)
         raw_chunks = split_text(text)
@@ -69,6 +69,8 @@ async def upload_document(
     except ValueError as exc:
         upload_path.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    finally:
+        file.file.close()
 
 
 @router.get("", response_model=list[DocumentSummary])
