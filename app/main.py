@@ -1,21 +1,24 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
-from pydantic import BaseModel
 
-app = FastAPI()
-
-
-class ChatRequest(BaseModel):
-    question: str
+from app.database import init_db
+from app.routers import chat, documents, health
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok", "service": "ai-intern-practice"}
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
 
 
-@app.post("/chat")
-def chat(request: ChatRequest):
-    return {
-        "question": request.question,
-        "answer": "mock answer"
-    }
+app = FastAPI(
+    title="AI Intern Practice API",
+    description="文档管理与本地 RAG 问答练习项目",
+    version="0.2.0",
+    lifespan=lifespan,
+)
+
+app.include_router(health.router)
+app.include_router(documents.router)
+app.include_router(chat.router)
