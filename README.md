@@ -40,11 +40,12 @@ AI Intern Practice 是一个面向 **AI 应用后端 / RAG / Agent 实习** 的�
 - FastAPI
 - Uvicorn
 - SQLite
+- SQLAlchemy
 - pypdf
 - python-docx
 - pathlib / argparse / unittest
 
-说明：当前 SQLite 层使用 Python 标准库 `sqlite3`，这样项目在当前 WSL 环境里不用新增数据库依赖也能直接运行。SQLAlchemy 可以作为后续工程化重构点。
+说明：当前项目使用 SQLite 作为本地数据库，使用 SQLAlchemy ORM 管理数据库连接、表结构和查询逻辑。
 
 ## 项目结构
 
@@ -53,9 +54,9 @@ ai-intern-practice/
 ├── app/
 │   ├── main.py                  # FastAPI 应用入口
 │   ├── config.py                # 路径、chunk 参数等配置
-│   ├── database.py              # SQLite 初始化与连接
-│   ├── models.py                # Document / DocumentChunk 数据对象
-│   ├── crud.py                  # 数据库增查逻辑
+│   ├── database.py              # SQLAlchemy engine / Session / Base
+│   ├── models.py                # Document / DocumentChunk ORM 模型
+│   ├── crud.py                  # 基于 SQLAlchemy Session 的数据库增查逻辑
 │   ├── routers/
 │   │   ├── health.py            # /health
 │   │   ├── chat.py              # /chat
@@ -297,7 +298,7 @@ curl http://127.0.0.1:8010/health
 
 - 当前 `/chat` 返回 mock answer，不调用真实大模型。
 - 当前 embedding 是本地哈希向量，适合学习 RAG 流程，不等价于真实语义向量。
-- SQLite 适合本地练习和 demo，不适合高并发生产环境。
+- SQLite 适合本地练习和 demo，不适合高并发生产环境；当前通过 SQLAlchemy 封装，后续可切换到 PostgreSQL 等数据库。
 - PDF 只支持可提取文字的 PDF，扫描版 PDF 暂不支持 OCR。
 - DOCX 当前只读取普通段落，不处理表格、图片和复杂样式。
 - 当前原始 body 上传方式比 multipart 简单；如果后续安装 `python-multipart`，可以升级为标准表单文件上传。
@@ -342,6 +343,7 @@ curl http://127.0.0.1:8010/health
 
 - 拆分 `routers/`、`schemas/`、`services/`。
 - 新增 SQLite 数据库存储。
+- 使用 SQLAlchemy ORM 重构数据库访问层。
 - 新增文档上传、文档列表、文档详情、chunk 查看接口。
 - 支持 TXT、Markdown、PDF、DOCX 文档解析。
 - 上传文档后自动写入数据库并切分 chunk。
@@ -360,7 +362,6 @@ curl http://127.0.0.1:8010/health
 
 - 把 mock answer 替换为真实大模型调用。
 - 把本地哈希 embedding 替换为真实 embedding 模型。
-- 将 SQLite 数据访问层重构为 SQLAlchemy。
 - 将原始 body 上传升级为 multipart 文件上传。
 - 增加删除文档、重新索引、按文档过滤检索等接口。
 - 增加更多 API 测试和错误处理。
@@ -375,7 +376,7 @@ curl http://127.0.0.1:8010/health
 
 - Python 项目拆分和命令行工具开发。
 - FastAPI 路由、请求模型、响应模型和 Swagger 文档。
-- SQLite 本地持久化。
+- SQLite + SQLAlchemy 本地持久化。
 - 文档解析、文本切分和检索链路。
 - RAG 的基本工程流程：upload → parse → chunk → embed → retrieve → answer。
 - README、测试、Git 提交这些工程习惯。

@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-import sqlite3
+
+from sqlalchemy.orm import Session
 
 from app import crud
 from app.config import DEFAULT_TOP_K
@@ -18,7 +19,7 @@ class RetrievedChunk:
 
 
 def retrieve_relevant_chunks(
-    db: sqlite3.Connection,
+    db: Session,
     question: str,
     *,
     top_k: int = DEFAULT_TOP_K,
@@ -58,7 +59,7 @@ def generate_mock_answer(question: str, retrieved_chunks: list[RetrievedChunk]) 
 class SimpleRAGChain:
     """一个轻量 RAG Chain，后续可以替换成 LangChain Runnable。"""
 
-    def __init__(self, db: sqlite3.Connection):
+    def __init__(self, db: Session):
         self.db = db
 
     def invoke(self, question: str, *, top_k: int = DEFAULT_TOP_K) -> dict:

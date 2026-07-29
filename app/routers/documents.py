@@ -2,7 +2,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-import sqlite3
+from sqlalchemy.orm import Session
 
 from app import crud
 from app.config import UPLOAD_DIR
@@ -35,7 +35,7 @@ def _safe_upload_path(filename: str) -> Path:
 async def upload_document(
     request: Request,
     filename: str = Query(..., description="原始文件名，例如 sample.txt"),
-    db: sqlite3.Connection = Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     upload_path = _safe_upload_path(filename)
 
@@ -72,12 +72,12 @@ async def upload_document(
 
 
 @router.get("", response_model=list[DocumentSummary])
-def list_documents(db: sqlite3.Connection = Depends(get_db)):
+def list_documents(db: Session = Depends(get_db)):
     return crud.list_documents(db)
 
 
 @router.get("/{document_id}", response_model=DocumentSummary)
-def get_document(document_id: int, db: sqlite3.Connection = Depends(get_db)):
+def get_document(document_id: int, db: Session = Depends(get_db)):
     document = crud.get_document(db, document_id)
     if document is None:
         raise HTTPException(status_code=404, detail="文档不存在")
@@ -85,7 +85,7 @@ def get_document(document_id: int, db: sqlite3.Connection = Depends(get_db)):
 
 
 @router.get("/{document_id}/chunks", response_model=list[DocumentChunkResponse])
-def list_document_chunks(document_id: int, db: sqlite3.Connection = Depends(get_db)):
+def list_document_chunks(document_id: int, db: Session = Depends(get_db)):
     if crud.get_document(db, document_id) is None:
         raise HTTPException(status_code=404, detail="文档不存在")
     return crud.list_chunks(db, document_id)

@@ -1,25 +1,37 @@
-from dataclasses import dataclass
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database import Base
 
 
-@dataclass
-class Document:
-    id: int
-    filename: str
-    suffix: str
-    file_size: int
-    text_length: int
-    preview: str
-    stored_path: str
-    created_at: str
+class Document(Base):
+    __tablename__ = "documents"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    suffix: Mapped[str] = mapped_column(String(20), nullable=False)
+    file_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    text_length: Mapped[int] = mapped_column(Integer, nullable=False)
+    preview: Mapped[str] = mapped_column(Text, nullable=False)
+    stored_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    chunks: Mapped[list["DocumentChunk"]] = relationship(
+        back_populates="document",
+        cascade="all, delete-orphan",
+    )
 
 
-@dataclass
-class DocumentChunk:
-    id: int
-    document_id: int
-    chunk_index: int
-    content: str
-    embedding: str
-    created_at: str
-    document: Document | None = None
+class DocumentChunk(Base):
+    __tablename__ = "document_chunks"
 
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"), index=True)
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    embedding: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    document: Mapped[Document] = relationship(back_populates="chunks")

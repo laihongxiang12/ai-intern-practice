@@ -1,6 +1,5 @@
-import sqlite3
-
 from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.schemas.chat import ChatRequest, ChatResponse
@@ -11,7 +10,7 @@ router = APIRouter(tags=["chat"])
 
 
 @router.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest, db: sqlite3.Connection = Depends(get_db)):
+def chat(request: ChatRequest, db: Session = Depends(get_db)):
     result = SimpleRAGChain(db).invoke(request.question, top_k=request.top_k)
 
     sources = [
